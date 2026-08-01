@@ -634,6 +634,7 @@ function updateProgress(){
 
 /* --------- Utility Helpers --------- */
 function el(tag, cls, html){ const e=document.createElement(tag); if(cls)e.className=cls; if(html!==undefined)e.innerHTML=html; return e; }
+function zhWrap(s){ return String(s).replace(/[\u3400-\u9fff\u3000-\u303f\uff00-\uffef]+/g, function(m){ return '<span class="zh">'+m+'</span>'; }); }
 function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 function spkBtn(text, label){ const b=el('button','spk','🔊 '+(label||'Nghe')); b.onclick=(e)=>{e.stopPropagation();TTS.speak(text);}; return b; }
 
@@ -648,7 +649,7 @@ function speedControl(){
 }
 
 function cjk(s){ return /[㐀-鿿豈-﫿　-〿＀-￯]/.test(String(s)); }
-function zhSpan(text, tag){ tag=tag||'span'; return '<'+tag+(cjk(text)?' class="zh"':'')+'>'+text+'</'+tag+'>'; }
+function zhSpan(text, tag){ tag=tag||'span'; return '<'+tag+'>'+zhWrap(text)+'</'+tag+'>'; }
 
 /* ===== Khung trắc nghiệm MCQ ===== */
 function makeMCQ(parent, {key, q, qzh, options, correct, explain}){
@@ -1250,7 +1251,7 @@ function buildGrammar(c){
     card.appendChild(el('p','',b.body.replace(/\n/g,'<br>')));
     const tbl=el('table',''); tbl.style.cssText='width:100%;border-collapse:collapse;margin:10px 0';
     b.formula.forEach(row=>{ const tr=el('tr','');
-      tr.innerHTML='<td class="zh" style="padding:8px;border:1px solid var(--line);font-weight:700;background:var(--brand-soft)">'+row[0]+'</td><td style="padding:8px;border:1px solid var(--line)">'+row[1]+'</td>';
+      tr.innerHTML='<td style="padding:8px;border:1px solid var(--line);font-weight:700;background:var(--brand-soft)">'+zhWrap(row[0])+'</td><td style="padding:8px;border:1px solid var(--line)">'+zhWrap(row[1])+'</td>';
       tbl.appendChild(tr); });
     card.appendChild(tbl);
     b.ex.forEach(e=>{ const ex=el('div','ex'); ex.style.marginBottom='6px';
@@ -1270,7 +1271,7 @@ function buildGrammar(c){
   ex.appendChild(el('p','<b>c) Bổ ngữ xu hướng phức hợp (跑上来 / 走过去)</b> — Sắp xếp:'));
   makeArrange(ex,{key:'gr3', q:'Sắp xếp (Cô bé thường chạy lên đây tìm tôi chơi):', tokens:['她经常跑上来','找我玩'], answer:['她经常跑上来','找我玩'], explain:'跑上来 = chạy lên (về phía người nói).' });
 
-  ex.appendChild(ex);
+  c.appendChild(ex);
   c.appendChild(navFooter('grammar'));
 }
 
@@ -1413,12 +1414,12 @@ function buildWriting(c){
 
   let card=el('div','card'); card.innerHTML='<h3>A · Sắp xếp từ thành câu hoàn chỉnh</h3>';
   const arr=[
-    {t:['你家楼下','站着一个人'],a:['你家楼下','站着一个人'],e:'你家楼下站着一个人。'},
-    {t:['一个人在这儿','多没意思啊'],a:['一个人在这儿','多没意思啊'],e:'一个人在这儿多没意思啊！'},
-    {t:['她经常跑上来','找我玩'],a:['她经常跑上来','找我玩'],e:'她经常跑上来找我玩。'},
-    {t:['手里还拿着','一个黑色的包'],a:['手里还拿着','一个黑色的包'],e:'手里还拿着一个黑色的包。'},
-    {t:['我们一起去','多好啊'],a:['我们一起去','多好啊'],e:'我们一起去多好啊！'},
-    {t:['从见到我的第一天开始','他就喜欢上我了'],a:['从见到我的第一天开始','他就喜欢上我了'],e:'从见到我的第一天开始，他就喜欢上我了。'}
+    {t:['你家','楼下','站着','一个人'],a:['你家','楼下','站着','一个人'],e:'你家楼下站着一个人。'},
+    {t:['一个人','在这儿','多','没意思','啊'],a:['一个人','在这儿','多','没意思','啊'],e:'一个人在这儿多没意思啊！'},
+    {t:['她','经常','跑上来','找我玩'],a:['她','经常','跑上来','找我玩'],e:'她经常跑上来找我玩。'},
+    {t:['手里','还','拿着','一个','黑色的包'],a:['手里','还','拿着','一个','黑色的包'],e:'手里还拿着一个黑色的包。'},
+    {t:['我们','一起','去','多好','啊'],a:['我们','一起','去','多好','啊'],e:'我们一起去多好啊！'},
+    {t:['从','见到我的第一天','开始，','他','就喜欢上我了'],a:['从','见到我的第一天','开始，','他','就喜欢上我了'],e:'从见到我的第一天开始，他就喜欢上我了。'}
   ];
   arr.forEach((x,i)=>makeArrange(card,{key:'wr-arr'+i, q:(i+1)+') Sắp xếp:', tokens:x.t, answer:x.a, explain:x.e}));
   c.appendChild(card);
@@ -1543,7 +1544,7 @@ function buildReview(c){
   sum.appendChild(box1);
   const box2=el('div','summary-box'); box2.innerHTML='<h4>Cấu trúc câu quan trọng</h4><ul class="clean">'+
     [['楼下站着一个人 / 手里拿着包','Câu tồn hiện biểu thị sự tồn tại (处所 + V + 着 + Người/Vật)'],['一个人在这儿多没意思啊！ / 多好啊！','Phó từ 多 trong câu cảm thán (多 + Adj + 啊!)'],['跑上来 / 走上去 / 走过来 / 站起来','Bổ ngữ xu hướng phức hợp (复合趋向补语)']]
-      .map(t=>'<li><span class="zh">'+t[0]+'</span> — '+t[1]+'</li>').join('')+'</ul>';
+      .map(t=>'<li>'+zhWrap(t[0])+' — '+t[1]+'</li>').join('')+'</ul>';
   sum.appendChild(box2);
   const box3=el('div','summary-box'); box3.innerHTML='<h4>Điểm ngữ pháp</h4><ul class="clean"><li><b>Câu tồn hiện với 着</b>: Đặt 着 sau động từ miêu tả sự tồn tại ở một địa điểm. Danh từ sau 着 là không xác định.</li><li><b>Bổ ngữ xu hướng phức hợp</b>: 上来/上去, 下来/下去, 进来/进去... Hướng về phía người nói dùng 来, xa người nói dùng 去.</li></ul>';
   sum.appendChild(box3);
